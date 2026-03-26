@@ -1,0 +1,1028 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fortnite Stats</title>
+    <link rel="icon" type="image/x-icon" href="https://fortnite.gg/favicon.icon">
+    <link href="https://fonts.googleapis.com/css2?family=Burbank+Big+Condensed:wght@700&family=Roboto:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+    <style>
+        /* ========================================
+           CORE VARIABLES & THEME
+           ======================================== */
+        :root {
+            --bg-deep: #050505;
+            --bg-panel: #0a0a0a;
+            --bg-card: #121212;
+            --bg-modal: #0f0f0f;
+            --accent: #007bff;
+            --accent-hover: #0056b3;
+            --text-main: #ffffff;
+            --text-dim: #888888;
+            
+            /* Rarity Palette */
+            --rarity-common: #bebebe;
+            --rarity-uncommon: #2cc000;
+            --rarity-rare: #00acec;
+            --rarity-epic: #b112ff;
+            --rarity-legendary: #ff8b00;
+            --rarity-mythic: #fff000;
+            --rarity-exotic: #00ffff;
+            --rarity-marvel: #ed1c24;
+            --rarity-icon: #36b2d1;
+            --rarity-slurp: #00ffcc;
+            --rarity-gaming: #5441f5;
+            --rarity-shadow: #8A795;
+            --rarity-star-wars: #000000;
+            --rarity-lava: #E42217;
+        }
+
+        /* ========================================
+           GLOBAL RESET & SCROLLBARS
+           ======================================== */
+        * { 
+            box-sizing: border-box; 
+            margin: 0; 
+            padding: 0; 
+            -webkit-font-smoothing: antialiased; 
+        }
+
+        body { 
+            background-color: var(--bg-deep); 
+            color: var(--text-main); 
+            font-family: 'Roboto', sans-serif; 
+            display: flex; 
+            height: 100vh; 
+            width: 100vw;
+            overflow: hidden; 
+        }
+
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #333; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--accent); }
+
+        /* ========================================
+           SIDEBAR NAVIGATION
+           ======================================== */
+        .sidebar { 
+            width: 280px; 
+            background: var(--bg-panel); 
+            display: flex; 
+            flex-direction: column; 
+            border-right: 1px solid #1a1a1a; 
+            z-index: 1000;
+            box-shadow: 2px 0 15px rgba(0,0,0,0.5);
+        }
+
+        .sidebar-header { 
+            padding: 35px 20px; 
+            text-align: center; 
+            background: linear-gradient(180deg, rgba(0,123,255,0.05) 0%, transparent 100%);
+            border-bottom: 1px solid #111;
+        }
+
+        .sidebar-header h1 {
+            font-family: 'Burbank Big Condensed', sans-serif;
+            font-size: 3.2rem;
+            color: var(--accent);
+            text-shadow: 0 0 15px rgba(0, 123, 255, 0.4);
+            letter-spacing: 1px;
+        }
+
+        .nav-menu { 
+            flex: 1; 
+            padding: 15px; 
+            overflow-y: auto; 
+        }
+
+        .nav-category { 
+            font-size: 0.65rem; 
+            font-weight: 900; 
+            color: #555; 
+            text-transform: uppercase; 
+            letter-spacing: 2px; 
+            margin: 20px 0 10px 5px; 
+        }
+
+        .nav-btn {
+            width: 100%;
+            background: rgba(255,255,255,0.02);
+            color: #aaa;
+            border: 1px solid transparent;
+            padding: 14px 16px;
+            text-align: left;
+            border-radius: 10px;
+            margin-bottom: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.95rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.2s ease-in-out;
+        }
+
+        .nav-btn:hover { 
+            background: rgba(255,255,255,0.05); 
+            color: #fff; 
+            transform: translateX(4px);
+        }
+
+        .nav-btn.active { 
+            background: var(--accent); 
+            color: #fff; 
+            box-shadow: 0 4px 12px rgba(0, 123, 255, 0.3);
+            border-color: rgba(255,255,255,0.1);
+        }
+
+        .badge {
+            background: rgba(0,0,0,0.4);
+            padding: 3px 8px;
+            border-radius: 12px;
+            font-size: 0.7rem;
+            font-weight: 900;
+        }
+
+        /* ========================================
+           MAIN VIEWPORT & TOP BAR
+           ======================================== */
+        .viewport { 
+            flex: 1; 
+            display: flex; 
+            flex-direction: column; 
+            position: relative; 
+            background: radial-gradient(circle at top right, #0a0a0a 0%, #050505 100%);
+        }
+
+        .top-bar {
+            height: 80px;
+            padding: 0 40px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: rgba(5,5,5,0.8);
+            backdrop-filter: blur(15px);
+            border-bottom: 1px solid #1a1a1a;
+            z-index: 500;
+        }
+
+        .search-container { position: relative; width: 450px; }
+        
+        #search-input {
+            width: 100%;
+            background: #111;
+            border: 1px solid #222;
+            padding: 12px 20px 12px 45px;
+            border-radius: 25px;
+            color: #fff;
+            font-size: 0.95rem;
+            outline: none;
+            transition: 0.3s;
+        }
+
+        #search-input:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 15px rgba(0,123,255,0.15);
+            background: #151515;
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 18px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #555;
+            font-size: 1rem;
+        }
+
+        .clock-display {
+            font-family: 'Roboto', sans-serif;
+            font-weight: 900;
+            color: #555;
+            letter-spacing: 2px;
+            font-size: 1.1rem;
+        }
+
+        /* ========================================
+           CONTENT AREAS & GRIDS
+           ======================================== */
+        .content-scroll { 
+            flex: 1; 
+            padding: 40px; 
+            overflow-y: auto; 
+            scroll-behavior: smooth; 
+        }
+
+        .section { display: none; }
+        .section.active { display: block; animation: fadeIn 0.4s ease-out; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .section-header {
+            font-family: 'Burbank Big Condensed', sans-serif;
+            font-size: 3.5rem;
+            margin-bottom: 30px;
+            color: #fff;
+            text-transform: uppercase;
+        }
+
+        .grid { 
+            display: grid; 
+            grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); 
+            gap: 20px; 
+        }
+
+        /* ========================================
+           ITEM CARDS
+           ======================================== */
+        .card {
+            background: var(--bg-card);
+            border-radius: 14px;
+            overflow: hidden;
+            border: 1px solid #1a1a1a;
+            border-top: 5px solid var(--rarity-common);
+            transition: all 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+            cursor: pointer;
+            position: relative;
+        }
+
+        .card:hover {
+            transform: translateY(-8px);
+            border-color: #333;
+            box-shadow: 0 15px 30px rgba(0,0,0,0.6);
+            z-index: 10;
+        }
+
+        .card-image-box {
+            aspect-ratio: 1/1;
+            background: radial-gradient(circle at center, #222 0%, #080808 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 15px;
+            position: relative;
+        }
+
+        .card-image-box img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            transition: transform 0.4s ease;
+        }
+
+        .card:hover .card-image-box img {
+            transform: scale(1.1) rotate(3deg);
+        }
+
+        .card-details {
+            padding: 15px;
+            text-align: center;
+            background: linear-gradient(180deg, #111 0%, #050505 100%);
+        }
+
+        .card-name {
+            font-weight: 800;
+            font-size: 0.9rem;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            margin-bottom: 4px;
+            color: #fff;
+        }
+
+        .card-type {
+            font-size: 0.65rem;
+            color: var(--text-dim);
+            text-transform: uppercase;
+            font-weight: 900;
+            letter-spacing: 1px;
+        }
+
+        .owned-tag {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: var(--accent);
+            color: white;
+            padding: 4px 8px;
+            border-radius: 6px;
+            font-size: 0.6rem;
+            font-weight: bold;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.5);
+            z-index: 5;
+        }
+
+        /* Dynamic Rarity Borders */
+        .rarity-common { border-top-color: var(--rarity-common); }
+        .rarity-uncommon { border-top-color: var(--rarity-uncommon); }
+        .rarity-rare { border-top-color: var(--rarity-rare); }
+        .rarity-epic { border-top-color: var(--rarity-epic); }
+        .rarity-legendary { border-top-color: var(--rarity-legendary); }
+        .rarity-mythic { border-top-color: var(--rarity-mythic); }
+        .rarity-exotic { border-top-color: var(--rarity-exotic); }
+        .rarity-marvel { border-top-color: var(--rarity-marvel); }
+        .rarity-icon { border-top-color: var(--rarity-icon); }
+        .rarity-slurp { border-top-color: var(--rarity-slurp); }
+        .rarity-gaming { border-top-color: var(--rarity-gaming); }
+        .rarity-shadow { border-top-color: var(--rarity-shadow); }
+        .rarity-star-wars { border-top-color: var(--rarity-star-wars); }
+        .rarity-lava { border-top-color: var(--rarity-lava); }
+
+        /* ========================================
+           MAP OVERVIEW
+           ======================================== */
+        .map-container {
+            width: 100%;
+            height: 70vh;
+            border-radius: 20px;
+            border: 2px solid #222;
+            overflow: hidden;
+            background: #000;
+            position: relative;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.5);
+        }
+
+        #fortnite-poi-map {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            transition: transform 0.3s cubic-bezier(0.2, 0, 0.2, 1);
+        }
+
+        .map-tools {
+            position: absolute;
+            bottom: 20px;
+            right: 20px;
+            display: flex;
+            gap: 10px;
+        }
+
+        .map-tool-btn {
+            background: rgba(10,10,10,0.9);
+            color: white;
+            border: 1px solid #333;
+            width: 45px;
+            height: 45px;
+            border-radius: 10px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: 0.2s;
+            backdrop-filter: blur(5px);
+        }
+
+        .map-tool-btn:hover { background: var(--accent); border-color: #fff; }
+
+        /* ========================================
+           MODAL / INSPECTION ENGINE
+           ======================================== */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.92);
+            backdrop-filter: blur(10px);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-box {
+            background: var(--bg-modal);
+            width: 95%;
+            max-width: 1100px;
+            height: 85vh;
+            border-radius: 24px;
+            border: 1px solid #222;
+            display: flex;
+            overflow: hidden;
+            box-shadow: 0 30px 60px rgba(0,0,0,0.8);
+            animation: modalPop 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        @keyframes modalPop {
+            from { transform: scale(0.95); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+
+        .modal-visuals {
+            flex: 1.2;
+            background: radial-gradient(circle at center, #2a2a2a 0%, #050505 100%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            border-right: 1px solid #1a1a1a;
+            padding: 30px;
+        }
+
+        .modal-visuals img {
+            width: 80%;
+            max-height: 80%;
+            object-fit: contain;
+            filter: drop-shadow(0 20px 30px rgba(0,0,0,0.8));
+        }
+
+        #video-player, #audio-player {
+            width: 100%;
+            border-radius: 12px;
+            background: #000;
+            border: 1px solid #333;
+            display: none;
+            margin-top: 20px;
+        }
+
+        .modal-data {
+            flex: 1;
+            padding: 40px;
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+        }
+
+        .modal-title {
+            font-family: 'Burbank Big Condensed', sans-serif;
+            font-size: 3.5rem;
+            color: var(--accent);
+            margin: 0 0 10px 0;
+            line-height: 1;
+        }
+
+        .modal-desc {
+            font-size: 1.05rem;
+            color: #aaa;
+            line-height: 1.5;
+            margin-bottom: 20px;
+            font-style: italic;
+        }
+
+        /* Stats Blocks */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .stat-block {
+            background: #111;
+            padding: 15px;
+            border-radius: 10px;
+            border-left: 3px solid var(--accent);
+        }
+
+        .stat-label { font-size: 0.7rem; color: #666; text-transform: uppercase; font-weight: 900; margin-bottom: 5px; }
+        .stat-value { font-family: 'Burbank Big Condensed'; font-size: 1.5rem; color: #fff; }
+
+        /* Styles Block */
+        .styles-wrap {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 25px;
+        }
+
+        .style-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 8px;
+            border: 2px solid #333;
+            cursor: pointer;
+            object-fit: cover;
+            transition: 0.2s;
+        }
+
+        .style-icon:hover, .style-icon.active {
+            border-color: var(--accent);
+            transform: scale(1.05);
+        }
+
+        /* Ratings & Locker */
+        .interaction-panel {
+            margin-top: auto;
+            background: #111;
+            padding: 20px;
+            border-radius: 15px;
+            border: 1px solid #222;
+        }
+
+        .stars-container {
+            display: flex;
+            gap: 8px;
+            font-size: 2rem;
+            cursor: pointer;
+            margin-bottom: 20px;
+        }
+
+        .star { color: #333; transition: 0.2s; }
+        .star.filled { color: var(--rarity-legendary); text-shadow: 0 0 10px rgba(255, 139, 0, 0.4); }
+
+        .btn-group {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .action-btn {
+            flex: 1;
+            min-width: 140px;
+            padding: 15px;
+            border: none;
+            border-radius: 10px;
+            font-weight: 900;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: 0.2s;
+            font-size: 0.8rem;
+        }
+
+        .btn-locker { background: var(--accent); color: white; }
+        .btn-locker.saved { background: var(--rarity-uncommon); }
+        .btn-dl-png { background: #333; color: white; }
+        .btn-dl-vid { background: var(--rarity-marvel); color: white; display: none; }
+        .btn-dl-aud { background: var(--rarity-slurp); color: #000; display: none; }
+        .btn-close { background: transparent; border: 1px solid #444; color: white; }
+
+        .action-btn:hover { filter: brightness(1.2); transform: translateY(-2px); }
+
+        /* Status Indicator */
+        .hub-status {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: rgba(0,0,0,0.8);
+            padding: 10px 20px;
+            border-radius: 30px;
+            font-size: 0.75rem;
+            font-weight: 900;
+            border: 1px solid #222;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: #888;
+            z-index: 5000;
+        }
+
+        .status-dot { width: 8px; height: 8px; border-radius: 50%; background: #444; }
+        .status-dot.syncing { background: var(--accent); box-shadow: 0 0 10px var(--accent); animation: blink 1s infinite; }
+        .status-dot.online { background: #00ff00; box-shadow: 0 0 10px #00ff00; }
+
+        @keyframes blink { 0% { opacity: 0.5; } 50% { opacity: 1; } 100% { opacity: 0.5; } }
+
+    </style>
+</head>
+<body>
+
+    <div class="sidebar">
+        <div class="sidebar-header">
+            <h1>FORTNITE STATS</h1>
+        </div>
+        
+        <div class="nav-menu">
+            <div class="nav-category">Cosmetics Archive</div>
+            <button class="nav-btn active" onclick="switchTab('skins', this)">
+                Skins <span class="badge" id="b-skins">0</span>
+            </button>
+            <button class="nav-btn" onclick="switchTab('items', this)">
+                Backpacks & Gear <span class="badge" id="b-items">0</span>
+            </button>
+            <button class="nav-btn" onclick="switchTab('shop', this)">
+                Item Shop <span class="badge" id="b-shop">0</span>
+            </button>
+            <button class="nav-btn" onclick="switchTab('locker', this)">
+                My Locker <span class="badge" id="b-locker">0</span>
+            </button>
+            
+            <div class="nav-category">Combat Systems</div>
+            <button class="nav-btn" onclick="switchTab('weapons', this)">
+                Weapons <span class="badge" id="b-wep">0</span>
+            </button>
+            <button class="nav-btn" onclick="switchTab('heals', this)">
+                Consumables <span class="badge" id="b-heals">0</span>
+            </button>
+
+            <div class="nav-category">World Data</div>
+            <button class="nav-btn" onclick="switchTab('map', this)">Tactical Map</button>
+        </div>
+    </div>
+
+    <div class="viewport">
+        <div class="top-bar">
+            <div class="search-container">
+                <span class="search-icon">🔍</span>
+                <input type="text" id="search-input" placeholder="Search weapons, outfits, or items..." oninput="filterHub()">
+            </div>
+            <div class="clock-display" id="clock">00:00:00</div>
+        </div>
+
+        <div class="content-scroll">
+            <div style="background: linear-gradient(90deg, #111, #0a0a0a); border: 1px solid #222; border-radius: 15px; padding: 25px 40px; margin-bottom: 30px; display: flex; justify-content: space-between; align-items: center;">
+                <div>
+                    <h2 style="font-family: Burbank Big Condensed; font-size: 2.5rem; margin: 0; color: #fff;">HUB SECURE CONNECTION</h2>
+                    <p style="margin: 5px 0 0 0; color: #888; font-size: 0.9rem;">All systems bypassing rate limits via single-source lazy load.</p>
+                </div>
+                <div style="text-align: right;">
+                    <div style="font-size: 0.7rem; color: #555; font-weight: 900; letter-spacing: 2px;">SESSION TIME</div>
+                    <div id="session-timer" style="font-family: Burbank Big Condensed; font-size: 2rem; color: var(--accent);">00:00</div>
+                </div>
+            </div>
+
+            <div id="skins" class="section active"><div class="grid" id="grid-skins"></div></div>
+            <div id="items" class="section"><div class="grid" id="grid-items"></div></div>
+            <div id="shop" class="section"><div class="grid" id="grid-shop"></div></div>
+            <div id="locker" class="section"><div class="grid" id="grid-locker"></div></div>
+            <div id="weapons" class="section"><div class="grid" id="grid-weapons"></div></div>
+            <div id="heals" class="section"><div class="grid" id="grid-heals"></div></div>
+            
+            <div id="map" class="section">
+                <div class="map-container">
+                    <img id="fortnite-poi-map" src="" alt="Island Map">
+                    <div class="map-tools">
+                        <button class="map-tool-btn" onclick="zoomMap(0.3)">+</button>
+                        <button class="map-tool-btn" onclick="zoomMap(-0.3)">-</button>
+                        <button class="map-tool-btn" onclick="zoomMap(0, true)">⟲</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="hub-status">
+        <div class="status-dot" id="net-dot"></div>
+        <span id="net-msg">AWAITING CONNECTION</span>
+    </div>
+
+    <div class="modal-overlay" id="inspect-modal" onclick="closeModal(event)">
+        <div class="modal-box" onclick="event.stopPropagation()">
+            <div class="modal-visuals">
+                <img id="mod-img" src="">
+                <video id="mod-vid" controls autoplay loop muted></video>
+                <audio id="mod-aud" controls></audio>
+            </div>
+            
+            <div class="modal-data">
+                <h1 class="modal-title" id="mod-title">ITEM</h1>
+                <p class="modal-desc" id="mod-desc"></p>
+
+                <div id="mod-stats-area" style="display:none;">
+                    <strong style="font-size: 0.75rem; color: var(--accent); text-transform:uppercase;">Combat Stats</strong>
+                    <div class="stats-grid" id="mod-stats-grid"></div>
+                </div>
+
+                <div id="mod-styles-area" style="display:none;">
+                    <strong style="font-size: 0.75rem; color: var(--accent); text-transform:uppercase;">Selectable Styles</strong>
+                    <div class="styles-wrap" id="mod-styles-grid"></div>
+                </div>
+
+                <div class="interaction-panel">
+                    <div style="font-size: 0.7rem; color: #666; font-weight: 900; margin-bottom: 5px; text-transform: uppercase;">Community Rating</div>
+                    <div class="stars-container" id="mod-stars">
+                        <span class="star" data-val="1">★</span><span class="star" data-val="2">★</span>
+                        <span class="star" data-val="3">★</span><span class="star" data-val="4">★</span>
+                        <span class="star" data-val="5">★</span>
+                    </div>
+
+                    <div class="btn-group">
+                        <button class="action-btn btn-locker" id="mod-btn-locker" onclick="toggleLocker()">+ ADD TO LOCKER</button>
+                        <button class="action-btn btn-dl-png" onclick="downloadAsset('png')">DL PNG</button>
+                        <button class="action-btn btn-dl-vid" id="mod-btn-vid" onclick="downloadAsset('mp4')">DL MP4</button>
+                        <button class="action-btn btn-dl-aud" id="mod-btn-aud" onclick="downloadAsset('mp3')">DL MP3</button>
+                        <button class="action-btn btn-close" onclick="closeModal(true)">CLOSE</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /* ========================================
+           DATA ARCHITECTURE & STATE
+           ======================================== */
+        const DB = {
+            skins: [], items: [], weapons: [], heals: [], shop: [],
+            locker: JSON.parse(localStorage.getItem('bok_locker_v15')) || [],
+            ratings: JSON.parse(localStorage.getItem('bok_ratings_v15')) || {},
+            active: null, mapScale: 1
+        };
+
+        // Core Session Timer
+        let sessionSecs = 0;
+        setInterval(() => {
+            sessionSecs++;
+            const m = String(Math.floor(sessionSecs / 60)).padStart(2, '0');
+            const s = String(sessionSecs % 60).padStart(2, '0');
+            document.getElementById('session-timer').innerText = `${m}:${s}`;
+            
+            const now = new Date();
+            document.getElementById('clock').innerText = now.toTimeString().split(' ')[0];
+        }, 1000);
+
+        function updateStatus(msg, state) {
+            document.getElementById('net-msg').innerText = msg;
+            const dot = document.getElementById('net-dot');
+            dot.className = `status-dot ${state}`;
+        }
+
+        /* ========================================
+           FAULT-TOLERANT API FETCHER
+           ======================================== */
+        async function fetchAPI(endpoint, retries = 2) {
+            for (let i = 0; i <= retries; i++) {
+                try {
+                    const controller = new AbortController();
+                    const timeoutId = setTimeout(() => controller.abort(), 8000); // 8 sec timeout
+                    
+                    const res = await fetch(`https://fortnite-api.com${endpoint}`, { signal: controller.signal });
+                    clearTimeout(timeoutId);
+                    
+                    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                    const json = await res.json();
+                    return json.data;
+                } catch (err) {
+                    console.warn(`Attempt ${i+1} failed for ${endpoint}:`, err.message);
+                    if (i === retries) return null; // Graceful fail, no infinite loops
+                    await new Promise(r => setTimeout(r, 2000)); // Wait 2s before retry
+                }
+            }
+        }
+
+        /* ========================================
+           INITIALIZATION (BACKGROUND SYNC)
+           ======================================== */
+        async function startHub() {
+            updateStatus("SYNCING MAP...", "syncing");
+            const mapData = await fetchAPI('/v1/map');
+            if(mapData) document.getElementById('fortnite-poi-map').src = mapData.images.pois;
+
+            updateStatus("SYNCING ARMORY...", "syncing");
+            const wepData = await fetchAPI('/v2/weapons');
+            if(wepData) {
+                DB.weapons = wepData.filter(w => w.stats && w.stats.damage > 0);
+                DB.heals = wepData.filter(w => !w.stats || w.stats.damage <= 0);
+                renderGrid('grid-weapons', DB.weapons, true);
+                renderGrid('grid-heals', DB.heals, true);
+            }
+
+            updateStatus("SYNCING SHOP...", "syncing");
+            const shopData = await fetchAPI('/v2/shop');
+            if(shopData) {
+                const flatShop = [];
+                shopData.entries.forEach(e => {
+                    const pools = [e.brItems, e.tracks, e.instruments, e.cars, e.legoKits];
+                    pools.forEach(p => { if(p) flatShop.push(...p); });
+                });
+                DB.shop = Array.from(new Map(flatShop.map(i => [i.id, i])).values());
+                renderGrid('grid-shop', DB.shop);
+            }
+
+            updateStatus("SYNCING COSMETICS...", "syncing");
+            const cosData = await fetchAPI('/v2/cosmetics/br');
+            if(cosData) {
+                DB.skins = cosData.filter(i => i.type.value === 'outfit');
+                DB.items = cosData.filter(i => ['backpack', 'pickaxe', 'glider', 'emote'].includes(i.type.value));
+                renderGrid('grid-skins', DB.skins.slice(0, 100)); // Lazy load first 100 to prevent freeze
+                renderGrid('grid-items', DB.items.slice(0, 100));
+            }
+
+            updateBadges();
+            updateStatus("SYSTEMS ONLINE", "online");
+        }
+
+        /* ========================================
+           RENDER ENGINE
+           ======================================== */
+        function renderGrid(containerId, items, isWep = false) {
+            const container = document.getElementById(containerId);
+            container.innerHTML = items.map(i => {
+                if(!i.images) return '';
+                const isOwned = DB.locker.some(l => l.id === i.id);
+                const rar = isWep ? (i.rarity || 'common').toLowerCase() : (i.series ? i.series.value.toLowerCase().split(' ')[0] : (i.rarity?.value.toLowerCase() || 'common'));
+                
+                return `
+                    <div class="card rarity-${rar}" onclick="openModal('${i.id || i.name}', ${isWep})">
+                        ${isOwned ? '<div class="owned-tag">SAVED</div>' : ''}
+                        <div class="card-image-box"><img src="${i.images.icon || i.images.smallIcon || i.images.featured}" loading="lazy"></div>
+                        <div class="card-details">
+                            <div class="card-name">${i.name}</div>
+                            <div class="card-type">${isWep ? (i.category || 'Gear') : (i.type?.displayValue || 'Item')}</div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        /* ========================================
+           MODAL & INSPECTION SYSTEM
+           ======================================== */
+        function openModal(id, isWep) {
+            const pool = isWep ? [...DB.weapons, ...DB.heals] : [...DB.skins, ...DB.items, ...DB.shop, ...DB.locker];
+            const item = pool.find(i => i.id === id || i.name === id);
+            if(!item) return;
+            
+            DB.active = item;
+
+            // Text
+            document.getElementById('mod-title').innerText = item.name;
+            document.getElementById('mod-desc').innerText = item.description || "Classified Bok South intelligence.";
+
+            // Media Elements
+            const mImg = document.getElementById('mod-img');
+            const mVid = document.getElementById('mod-vid');
+            const mAud = document.getElementById('mod-aud');
+            const bVid = document.getElementById('mod-btn-vid');
+            const bAud = document.getElementById('mod-btn-aud');
+
+            mImg.src = item.images.featured || item.images.icon;
+            mImg.style.display = 'block';
+            mVid.style.display = 'none'; mVid.src = '';
+            mAud.style.display = 'none'; mAud.src = '';
+            bVid.style.display = 'none'; bAud.style.display = 'none';
+
+            // Sections
+            const sStats = document.getElementById('mod-stats-area');
+            const sStyles = document.getElementById('mod-styles-area');
+            sStats.style.display = 'none'; sStyles.style.display = 'none';
+
+            // Weapon Logic
+            if(isWep && item.stats) {
+                sStats.style.display = 'block';
+                document.getElementById('mod-stats-grid').innerHTML = `
+                    <div class="stat-block"><div class="stat-label">Damage</div><div class="stat-value">${item.stats.damage || 0}</div></div>
+                    <div class="stat-block"><div class="stat-label">Fire Rate</div><div class="stat-value">${item.stats.fireRate || 0}</div></div>
+                    <div class="stat-block"><div class="stat-label">Mag Size</div><div class="stat-value">${item.stats.magazineSize || 0}</div></div>
+                    <div class="stat-block"><div class="stat-label">Reload Time</div><div class="stat-value">${item.stats.reloadTime || 0}s</div></div>
+                `;
+            } 
+            // Cosmetic Logic
+            else {
+                // Video Emote
+                if(item.video) {
+                    mVid.src = item.video;
+                    mVid.style.display = 'block';
+                    bVid.style.display = 'block';
+                }
+                // Audio Track
+                const track = item.previewUrl || (item.track && item.track.previewUrl);
+                if(track) {
+                    mAud.src = track;
+                    mAud.style.display = 'block';
+                    bAud.style.display = 'block';
+                }
+                // Styles
+                if(item.variants && item.variants.length > 0) {
+                    sStyles.style.display = 'block';
+                    const wrap = document.getElementById('mod-styles-grid');
+                    wrap.innerHTML = '';
+                    item.variants[0].options.forEach(opt => {
+                        if(!opt.image) return;
+                        const img = document.createElement('img');
+                        img.src = opt.image;
+                        img.className = 'style-icon';
+                        img.onclick = () => {
+                            mImg.src = opt.image;
+                            document.querySelectorAll('.style-icon').forEach(i => i.classList.remove('active'));
+                            img.classList.add('active');
+                        };
+                        wrap.appendChild(img);
+                    });
+                }
+            }
+
+            // Locker Button State
+            const btnLock = document.getElementById('mod-btn-locker');
+            const isOwned = DB.locker.some(l => l.id === item.id);
+            if(isOwned) {
+                btnLock.innerText = "REMOVE FROM LOCKER";
+                btnLock.classList.add('saved');
+            } else {
+                btnLock.innerText = "+ ADD TO LOCKER";
+                btnLock.classList.remove('saved');
+            }
+
+            // Ratings State
+            updateStarVisuals(DB.ratings[item.id] || 0);
+
+            document.getElementById('inspect-modal').style.display = 'flex';
+        }
+
+        function closeModal(force) {
+            if(force === true || force.target.id === 'inspect-modal') {
+                document.getElementById('inspect-modal').style.display = 'none';
+                document.getElementById('mod-vid').pause();
+                document.getElementById('mod-aud').pause();
+            }
+        }
+
+        /* ========================================
+           INTERACTIONS: LOCKER, RATING, DOWNLOAD
+           ======================================== */
+        function toggleLocker() {
+            if(!DB.active) return;
+            const idx = DB.locker.findIndex(i => i.id === DB.active.id);
+            if(idx > -1) {
+                DB.locker.splice(idx, 1);
+            } else {
+                DB.locker.push(DB.active);
+            }
+            localStorage.setItem('bok_locker_v15', JSON.stringify(DB.locker));
+            
+            updateBadges();
+            openModal(DB.active.id, !!DB.active.stats); // Refresh modal state
+            if(document.getElementById('locker').classList.contains('active')) renderGrid('grid-locker', DB.locker);
+            
+            // Re-render current active tab to show/hide the "SAVED" tag
+            const q = document.getElementById('search-input').value.toLowerCase();
+            if(q === '') filterHub(); // quick refresh
+        }
+
+        function setupRatings() {
+            document.querySelectorAll('.star').forEach(s => {
+                s.onclick = (e) => {
+                    if(!DB.active) return;
+                    const val = parseInt(e.target.dataset.val);
+                    DB.ratings[DB.active.id] = val;
+                    localStorage.setItem('bok_ratings_v15', JSON.stringify(DB.ratings));
+                    updateStarVisuals(val);
+                };
+            });
+        }
+
+        function updateStarVisuals(val) {
+            document.querySelectorAll('.star').forEach(s => {
+                const sv = parseInt(s.dataset.val);
+                if(sv <= val) s.classList.add('filled');
+                else s.classList.remove('filled');
+            });
+        }
+
+        async function downloadAsset(ext) {
+            if(!DB.active) return;
+            let url = "";
+            if(ext === 'png') url = document.getElementById('mod-img').src;
+            if(ext === 'mp4') url = document.getElementById('mod-vid').src;
+            if(ext === 'mp3') url = document.getElementById('mod-aud').src;
+
+            if(!url) return;
+
+            try {
+                const res = await fetch(url);
+                const blob = await res.blob();
+                const a = document.createElement('a');
+                a.href = URL.createObjectURL(blob);
+                a.download = `${DB.active.name.replace(/\s+/g, '_')}_BokSouth.${ext}`;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+            } catch (err) {
+                alert("Download blocked by browser CORS policy. Right-click the asset to save.");
+            }
+        }
+
+        /* ========================================
+           UTILITIES
+           ======================================== */
+        function switchTab(id, btn) {
+            document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+            document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+            btn.classList.add('active');
+            
+            if(id === 'locker') renderGrid('grid-locker', DB.locker);
+        }
+
+        function filterHub() {
+            const q = document.getElementById('search-input').value.toLowerCase();
+            renderGrid('grid-skins', DB.skins.filter(i => i.name.toLowerCase().includes(q)).slice(0, 100));
+            renderGrid('grid-items', DB.items.filter(i => i.name.toLowerCase().includes(q)).slice(0, 100));
+            renderGrid('grid-weapons', DB.weapons.filter(i => i.name.toLowerCase().includes(q)), true);
+        }
+
+        function updateBadges() {
+            document.getElementById('b-skins').innerText = DB.skins.length;
+            document.getElementById('b-items').innerText = DB.items.length;
+            document.getElementById('b-wep').innerText = DB.weapons.length;
+            document.getElementById('b-heals').innerText = DB.heals.length;
+            document.getElementById('b-shop').innerText = DB.shop.length;
+            document.getElementById('b-locker').innerText = DB.locker.length;
+        }
+
+        function zoomMap(amt, reset = false) {
+            if(reset) DB.mapScale = 1;
+            else DB.mapScale = Math.min(Math.max(1, DB.mapScale + amt), 4);
+            document.getElementById('fortnite-poi-map').style.transform = `scale(${DB.mapScale})`;
+        }
+
+        // Run
+        setupRatings();
+        startHub();
+    </script>
+</body>
+</html>
